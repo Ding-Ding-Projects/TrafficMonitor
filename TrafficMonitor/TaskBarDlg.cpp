@@ -45,6 +45,7 @@ void CTaskBarDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CTaskBarDlg, CDialogEx)
     ON_WM_RBUTTONUP()
+    ON_WM_CONTEXTMENU()
     ON_WM_INITMENU()
     ON_WM_MOUSEMOVE()
     ON_WM_LBUTTONDBLCLK()
@@ -1082,6 +1083,21 @@ void CTaskBarDlg::OnCancel()
     //CDialogEx::OnCancel();
 }
 
+void CTaskBarDlg::OnContextMenu(CWnd* source, CPoint point)
+{
+    if (source != this || m_menu_popuped)
+        return;
+    if (point == CPoint(-1, -1))
+    {
+        CRect bounds;
+        GetClientRect(&bounds);
+        point = bounds.CenterPoint();
+    }
+    else
+        ScreenToClient(&point);
+    OnRButtonUp(0, point);
+}
+
 void CTaskBarDlg::OnRButtonUp(UINT nFlags, CPoint point)
 {
     ITMPlugin* plugin{};
@@ -1120,7 +1136,7 @@ void CTaskBarDlg::OnRButtonUp(UINT nFlags, CPoint point)
         NativeMenus::Track(pMenu, TPM_LEFTALIGN | TPM_RIGHTBUTTON, screenPoint.x, screenPoint.y, this);
         return;
     }
-    CDialogEx::OnRButtonUp(nFlags, point);
+    // The default handler sends WM_CONTEXTMENU, which would re-enter this path.
 }
 
 void CTaskBarDlg::OnInitMenu(CMenu* pMenu)

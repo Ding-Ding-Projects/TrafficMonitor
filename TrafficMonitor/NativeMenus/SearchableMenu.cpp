@@ -172,7 +172,8 @@ UINT TrackHostedSystemMenu(HMENU menu, UINT flags, int x, int y, HWND owner)
     SetForegroundWindow(host);
     const UINT result = static_cast<UINT>(::TrackPopupMenu(menu, flags, x, y, 0, host, nullptr));
     // Leave the HWND alive until the native menu's follow-up message is processed.
-    SetWindowLongPtrW(host, GWLP_USERDATA, 0);
+    // WM_COMMAND may still be queued for this host. Keep its forwarding target
+    // until the posted close destroys the window.
     ShowWindow(host, SW_HIDE);
     PostMessageW(host, WM_NULL, 0, 0);
     if (!PostMessageW(host, WM_CLOSE, 0, 0)) DestroyWindow(host);
